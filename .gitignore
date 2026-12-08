@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local run artifacts
+plan.md
+design.md
+review.md
+report.md
+test-report.md
+implementation.md
+implementation.diff
+demo-workspace/
+mock-ws*/
+mock-ui-ws/
+approval-ws/
+verify-ws/
+smoke-ws/
+gui-approval-*/
+tui-approval-*/
+ui-*/
+oc-*/
+oc3*
+cxp*
+run-verify/
+runs/
+probe/
+node_modules/
+package.json
+package-lock.json

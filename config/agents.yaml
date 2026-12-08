@@ -1,0 +1,57 @@
+# Agent adapters. command is a list template; {prompt}, {model}, {tools},
+# {workdir}, {sandbox}, {permission} are substituted by the hub. Adjust freely
+# for your CLI versions. parser converts the CLI's structured output to text.
+
+agents:
+  hermes:
+    binary: hermes
+    command: ["chat", "-q", "{prompt}", "--oneshot", "-Q", "--format", "stream-json", "-m", "{model}"]
+    tools_flag: ["-t", "{tools}"]
+    toolset_map:
+      read_file: file
+      search_files: file
+      write_file: file
+      patch: file
+      terminal: terminal
+      web_search: web
+      web_extract: web
+    parser: hermes-stream
+    models:
+      - "gpt-6-astra-900k"
+      - "gpt-6.2-sol"
+      - "gpt-6-sol"
+      - "gpt-6-luna"
+
+  opencode:
+    binary: opencode
+    command: ["run", "{prompt}", "--model", "{model}", "--format", "json"]
+    write_flag: ["--auto", "--dir", "{workdir}"]
+    parser: opencode-json
+    models:
+      - "opencode/big-pickle"
+      - "opencode/deepseek-v4.1-flash-free"
+      - "opencode/nemotron-3.5-lightning-free"
+      - "opencode/flint-40b-free"
+
+  codex:
+    binary: codex
+    binary_path: "C:/Users/gg/AppData/Local/OpenAI/Codex/bin/f71a721e0e6193a9/codex.exe"
+    command: ["exec", "--sandbox", "{sandbox}", "--skip-git-repo-check", "-c", "model_reasoning_effort=low", "-m", "{model}", "{prompt}"]
+    parser: text
+    models:
+      - "gpt-6.2-sol"
+      - "gpt-6.2-astra"
+      - "gpt-6.1-terra"
+      - "gpt-6-sol"
+      - "gpt-6-luna"
+
+  claude:
+    binary: claude
+    command: ["-p", "{prompt}", "--model", "{model}", "--output-format", "json", "--permission-mode", "{permission}", "--permission-prompts", "none"]
+    write_flag: ["--allowedTools", "Bash", "Edit", "Write", "Read", "Glob", "Grep"]
+    auth_check: ["auth", "status"]
+    parser: claude-json
+    models:
+      - "sonnet"
+      - "opus"
+      - "fable"

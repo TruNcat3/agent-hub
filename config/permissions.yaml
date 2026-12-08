@@ -1,0 +1,19 @@
+# Permission profiles. A stage declares the profile it needs; the hub refuses
+# to run a stage whose required tools are outside the profile, and adapters
+# receive the allowed tool list.
+profiles:
+  read-only:
+    allowed_tools: ["read_file", "search_files", "web_search", "web_extract"]
+    workspace_write: false
+    network: true
+    approval: auto
+  workspace-write:
+    allowed_tools: ["read_file", "search_files", "write_file", "patch", "terminal"]
+    workspace_write: true
+    network: false
+    approval: confirm
+  full-trust:
+    allowed_tools: ["read_file", "search_files", "write_file", "patch", "terminal", "web_search", "web_extract"]
+    workspace_write: true
+    network: true
+    approval: auto

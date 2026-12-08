@@ -1,0 +1,68 @@
+# Default workflow modelled on the screenshot's pipeline:
+# intake -> design -> implementation -> review -> verification -> report.
+# Each stage binds a module, an agent and a model. Edit or add workflows freely.
+name: default-pipeline
+description: "Requirements clarification, design, implementation, review, test and report"
+stages:
+  - id: intake
+    module: planner
+    agent: hermes
+    model: "gpt-6-astra-900k"
+    permissions: read-only
+    prompt: |
+      Analyze this request and produce a concise requirements plan:
+      {{input}}
+      List assumptions and open questions explicitly.
+    output: plan.md
+  - id: design
+    module: architect
+    agent: claude
+    model: "sonnet"
+    permissions: read-only
+    depends_on: [intake]
+    prompt: |
+      Using the plan below, propose an architecture with module boundaries,
+      interfaces and a test strategy.
+      {{context}}
+    output: design.md
+  - id: implement
+    module: coder
+    agent: opencode
+    model: "opencode/big-pickle"
+    permissions: workspace-write
+    depends_on: [design]
+    prompt: |
+      Implement the design in the workspace. Keep changes minimal and runnable.
+      {{context}}
+    output: implementation.diff
+  - id: review
+    module: reviewer
+    agent: codex
+    model: "gpt-6.2-sol"
+    permissions: read-only
+    depends_on: [implement]
+    prompt: |
+      Review the implementation for correctness, security and test coverage.
+      Report blocking issues first.
+      {{context}}
+    output: review.md
+  - id: verify
+    module: tester
+    agent: hermes
+    model: "gpt-6.2-sol"
+    permissions: workspace-write
+    depends_on: [review]
+    prompt: |
+      Run the test suite and summarize pass/fail evidence with exact commands.
+      {{context}}
+    output: test-report.md
+  - id: report
+    module: reporter
+    agent: claude
+    model: "sonnet"
+    permissions: read-only
+    depends_on: [verify]
+    prompt: |
+      Produce a delivery report: scope, evidence, residual risks and next steps.
+      {{context}}
+    output: report.md

@@ -1,0 +1,31 @@
+name: smoke-real
+description: "Real-agent integration smoke workflow (hermes -> opencode -> codex); claude excluded because it is unauthenticated"
+stages:
+  - id: intake
+    module: planner
+    agent: hermes
+    model: "gpt-6.2-sol"
+    permissions: read-only
+    prompt: |
+      Answer directly without tool calls. Produce a one-line specification
+      for a tiny REST service. {{input}}
+  - id: implement
+    module: coder
+    agent: opencode
+    model: "opencode/deepseek-v4.1-flash-free"
+    permissions: workspace-write
+    depends_on: [intake]
+    prompt: |
+      Write a minimal implementation plan to implementation.md in the workspace.
+      Use the file-write tool; do not only echo the content. {{context}}
+    output: implementation.md
+  - id: review
+    module: reviewer
+    agent: codex
+    model: "gpt-6.2-sol"
+    permissions: read-only
+    depends_on: [implement]
+    prompt: |
+      Review the implementation plan below. Report one blocking issue only.
+      Answer directly, no tool calls.
+      {{context}}
